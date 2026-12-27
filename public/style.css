@@ -28,6 +28,11 @@ input[type=checkbox]{width:19px;height:19px;margin:0;flex-shrink:0}
 .player{min-width:0}
 .stage{position:relative;overflow:hidden;border-radius:14px}
 .stage video{display:block}
+.previewRange{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0}
+.previewRange button{min-height:44px;padding:10px 16px;background:#e6f5d4;border-radius:10px}
+.previewRange span{font-size:14px;font-variant-numeric:tabular-nums;color:#486050}
+#speed,.tools{flex-wrap:wrap}
+#speed button,.tools button{min-height:44px}
 #bones{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .tools{display:flex;align-items:center;gap:8px;margin:12px 0}
 .tools label{margin-right:auto}
