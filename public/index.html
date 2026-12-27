@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rally · Badminton Coach</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js" type="module"></script></head>
+<body><header><nav><button id="brand" aria-label="Rally home"><svg viewBox="0 0 40 40" width="38" fill="currentColor"><path d="M3 22L14 2l5 3-9 18zm9 2L22 5l6 3-11 18zm7 3L31 9l6 5-15 16zM3 25l16 8C10 44-2 36 3 25"/></svg>Rally</button><button id="home" class="active">Analyze</button><button id="history">Sessions</button><button id="help" aria-label="Help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1.4 1-1.5 1.2-1.5 2.5M12 16v.5"/></svg><span>Help</span></button></nav></header>
+<main>
+<section id="landing">
+<div class="hero">
+<div class="tag"><svg viewBox="0 0 24 24"><path d="M10 4Q11 13 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 1v7m-3.5-3.5h7"/></svg>AI VIDEO ANALYSIS</div>
+<h1>Sharpen your<br>technique.</h1>
+<p>Get frame-by-frame feedback and drills tailored to your badminton game.</p>
+<button class="primary" id="upload"><svg viewBox="0 0 24 24"><path d="M12 16V3M6 9l6-6 6 6M4 15v5h16v-5"/></svg>Upload video</button>
+<button id="example"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>View sample</button>
+</div>
+<button id="shadowStart"><svg viewBox="0 0 48 48"><circle cx="21" cy="11" r="4"/><path d="M5 26l11-8 12-1 6-8 6-6M16 18l2 13 10-1V17M18 31 9 44m19-14 8 5 3 9"/></svg><span>Shadow Training<small>Track your overhead swing without a racket.</small></span><b>→</b></button>
+<h2>How to film your session</h2>
+<div class="grid">
+<article><svg viewBox="0 0 100 70"><path d="M8 54L58 33l32 14-49 20z" fill="#d2f385"/><path d="M24 47l33 14m-8-24 31 14M18 58l50-21M34 64l49-21M32 44V27l33 14v16M32 32l33 14"/><rect x="8" y="12" width="24" height="14" rx="3" fill="white"/><path d="M32 16l8-4v14l-8-4zM20 26v7l-7 10m7-10 6 7"/></svg><h3>Film from the side</h3><p>Set your phone at waist height, just outside the sideline.</p></article>
+<article><svg viewBox="0 0 100 70"><path d="M12 22V9h14m48 0h14v13m0 26v13H74m-48 0H12V48"/><circle cx="46" cy="18" r="5"/><path d="M38 27l12-3 5 16-13 3z" fill="#ccf477"/><path d="M39 28L27 38m22-13 11 3 8-10M43 43L32 56h-6m26-15 8 6 4 9h6"/><ellipse cx="72" cy="13" rx="5" ry="8" transform="rotate(35 72 13)"/></svg><h3>Keep your full body in view</h3><p>Leave room for your racket overhead and your feet on the court.</p></article>
+<article><svg viewBox="0 0 100 70"><circle cx="50" cy="39" r="24"/><path d="M50 20a19 19 0 0 1 17 28L50 39z" fill="#ccf477"/><path d="M50 15V8m-6 0h12M67 21l5-5m-3-3 6 6M50 39l11-10M10 31h9m-14 9h14m-8 9h8"/></svg><h3>Focus on one movement</h3><p>Choose a short clip of a single shot, from preparation to recovery.</p></article>
+</div></section>
+<section hidden id="pairing" class="handoff">
+<button class="back">← Back to Rally</button>
+<article>
+<div class="eyebrow">PHONE UPLOAD</div>
+<h2>Scan to add a video</h2>
+<p>Scan with your phone camera to record a shot or choose a clip. Use cellular data or any Wi-Fi.</p>
+<label class="check"><input id="pairShadow" type="checkbox">Shadow Training · No racket</label>
+<img id="qr" hidden alt="Scan to open Rally on your phone">
+<p id="pairInfo" aria-live="polite"></p>
+<button id="retry" hidden>Generate new code</button>
+
+<hr>
+<button id="desktopFile" class="primary">Choose video on this device</button>
+</article>
+</section>
+<section hidden id="capture" class="handoff">
+<button class="back">← Back to Rally</button>
+<article>
+<div class="eyebrow">VIDEO ANALYSIS</div>
+<h2>Add your video</h2>
+<p>Film one swing from your hitting side. Keep your raised hand and both feet in view.</p>
+<label class="check"><input type="checkbox" id="captureShadow">Shadow Training · No racket</label>
+<button id="record" class="primary"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4z"/></svg>Record video</button>
+<button id="library" class="secondary"><svg viewBox="0 0 24 24"><path d="M12 16V3M6 9l6-6 6 6M4 15v5h16v-5"/></svg>Upload from library</button>
+<p class="note">Preview your clip before analysis. Your video and saved reviews stay on this phone. Analysis shares 12 stills through Vercel with OpenAI.</p>
+</article>
+</section>
+<input hidden id="camera" type="file" accept="video/*" capture="environment">
+<input hidden id="file" type="file" accept="video/*">
+<section hidden id="editor"><h2>Review your clip</h2>
+<label class="check"><input id="shadow" type="checkbox">Shadow Training · Overhead swing</label>
+<div class="split"><div class="player"><div class="stage"><video controls muted playsinline></video><canvas id="bones" aria-hidden="true"></canvas></div>
+<div id="trackingTools" hidden><div class="tools"><label><input id="overlay" type="checkbox" checked>Skeleton</label><button id="prev">−0.05s</button><button id="next">+0.05s</button></div><div id="tracking"></div><small>Lime highlights your hitting arm. Camera angle and fast motion can affect tracking.</small></div><div id="speed">Playback <button>0.25×</button><button>0.5×</button><button class="chosen">1×</button></div></div>
+<article><label id="focusLabel">Focus<select id="focus"><option>Overall technique</option><option>Footwork</option><option>Overhead stroke</option><option>Net play</option><option>Serve</option></select></label>
+<label>Hitting hand<select id="hand"><option>Right</option><option>Left</option><option>Unsure</option></select></label>
+<label>Start <output id="from"></output><input type="range" id="start" step="0.01" min="0"></label>
+<label>End <output id="to"></output><input type="range" id="end" step="0.01" min="0"></label>
+<p>Select up to 6 seconds. Analysis sends 12 still frames, focus and hitting hand to OpenAI. No audio or full video is sent. API charges may apply.</p>
+<button class="primary" id="analyze">Analyze clip</button><button id="replace">Change video</button></article></div></section>
+<p role="status" id="status"></p>
+<section hidden id="report"></section><section hidden id="sessions"></section>
+</main>
+<dialog><button id="close" aria-label="Close">×</button><h2>Using Rally</h2><p>Scan the desktop QR code to record on your phone, or select a browser-playable video such as an H.264 MP4. Drag the start and end sliders to isolate a shot. Shorter windows give you more frames around contact.</p><p>Only analyze footage you have permission to share. AI can miss fast movements. Check cues against the footage with a coach.</p><p>Reports and selected stills are saved in this browser. Remove them under Sessions. Sample feedback is illustrative.</p><p>Shadow Training uses MediaPipe on your device. For best results, film one player in good light from the hitting side. Pause and step through the swing to inspect the overlay. AI coaching uses the original stills.</p><p id="setup"></p><p>Photo by Antony Stanley · <a href="https://commons.wikimedia.org/wiki/File:Lee_Chong_Wei_Prepares_To_Smash.jpg">Lee Chong Wei Prepares To Smash</a>. Resized and displayed with a crop and gradient under <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>.</p></dialog>
+</body></html>
