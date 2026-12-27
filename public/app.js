@@ -1,6 +1,6 @@
 import {shadowPlayer} from '/shadow.js'
 import qrcode from '/qrcode.mjs'
-const $=id=>document.getElementById(id), video=document.querySelector('video'), dialog=document.querySelector('dialog')
+const $=id=>document.getElementById(id), video=document.querySelector('video'), dialog=$('helpDialog')
 const start=$('start'), end=$('end'), file=$('file')
 const tracker=shadowPlayer(video)
 const shadow=$('shadow')
@@ -251,6 +251,34 @@ $('example').onclick=()=>{
  {phase:'Finish and recovery',rating:4,observation:'You finish upright and return both hands to ready position.',cue:'Keep that balanced finish.'}]
  report({title:'Sample review · Shadow Training',score:65,breakdown:moments,moments,summary:'Illustrative example. Keep the early shoulder turn and balanced finish.',priority:'Overhead reach',why:'Reaching behind you can make it harder to move forward after the swing.',drill:'Do five slow swings without a racket, pausing at the top. Then do five continuous swings with the same reach.',check:'Film from your hitting side. Look for your hand just ahead of your shoulder without leaning back in four of five swings.'})
 }
+const deleteDialog=$('deleteSession')
+$('cancelDelete').onclick=()=>deleteDialog.close()
+deleteDialog.onclose=()=>{$('confirmDelete').onclick=null}
+function confirmRemoval(items,index){
+ $('deleteDetail').textContent='This will permanently remove “'+items[index].title+'” and its saved frames from this browser.'
+ $('deleteError').textContent=''
+ $('confirmDelete').onclick=()=>{
+ try{
+ const latest=JSON.parse(localStorage.getItem('rally-reports')||'[]')
+ if(JSON.stringify(latest)!==JSON.stringify(items)){
+ deleteDialog.close()
+ sessions()
+ $('status').textContent='Sessions changed. Review the updated list and select the session again.'
+ return
+ }
+ latest.splice(index,1)
+ localStorage.setItem('rally-reports',JSON.stringify(latest))
+ }catch{
+ $('deleteError').textContent='Rally couldn’t delete this session. Check browser storage permissions and try again.'
+ return
+ }
+ deleteDialog.close()
+ sessions()
+ const rows=$('sessions').querySelectorAll('article button:first-child')
+ ;(rows[index]||rows[index-1]||$('sessions').querySelector('.primary')).focus({preventScroll:true})
+ }
+ deleteDialog.showModal()
+}
 function sessions(){
  show('sessions')
  const box=$('sessions'),items=saved()
@@ -260,7 +288,7 @@ function sessions(){
  items.forEach((item,i)=>{
  const row=add(box,'article','')
  add(row,'button',item.title+(item.score!=null?' · '+item.score+'/100':''),()=>report(item))
- add(row,'button','Delete',()=>{if(confirm('Delete this review and its frames?')){items.splice(i,1);localStorage.setItem('rally-reports',JSON.stringify(items));sessions()}})
+ add(row,'button','Delete',()=>confirmRemoval(items,i))
  })
  add(box,'button','Analyze a video',openVideo).className='primary'
 }
