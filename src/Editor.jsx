@@ -24,6 +24,17 @@ export default function Editor({
   const [focus, setFocus] = useState("Overall technique");
   const [duration, setDuration] = useState(0);
   const [[start, end], setRange] = useState([0, 0]);
+  const [reach, setReach] = useState(null);
+  function markReach() {
+    const video = videoRef.current;
+    video.pause();
+    if (video.currentTime < start || video.currentTime >= end) {
+      status("Choose a frame within the trimmed clip, before its end.");
+      return;
+    }
+    setReach(video.currentTime);
+    status("");
+  }
   const [rate, setRate] = useState(1);
   useEffect(() => {
     const instance = shadowPlayer(
@@ -44,6 +55,7 @@ export default function Editor({
   function metadata() {
     const length = Math.floor(videoRef.current.duration * 100) / 100;
     if (!Number.isFinite(length) || length < 0.2) return fail();
+    setReach(null);
     setDuration(length);
     setRange([0, Math.min(3, length)]);
     setVisible(true);
@@ -68,6 +80,7 @@ export default function Editor({
       b = Math.max(0.2, value);
       a = Math.min(b - 0.2, Math.max(a, b - 6));
     }
+    if (reach != null && (reach < a || reach >= b)) setReach(null);
     setRange([a, b]);
     seek(from ? a : b);
   }
@@ -90,6 +103,7 @@ export default function Editor({
         shadow ? "Shadow Training" : focus,
         hand,
         status,
+        reach,
       );
       onReview(data);
     } catch (e) {
@@ -158,6 +172,23 @@ export default function Editor({
               affect tracking.
             </small>
           </div>
+          {shadow && (
+            <div className="reach">
+              <small>
+                {reach == null
+                  ? "Optional: pause at your highest reach to include that frame in the review."
+                  : "Reach marked at " + reach.toFixed(2) + " s"}
+              </small>
+              <button disabled={busy} id="markReach" onClick={markReach}>
+                {reach == null ? "Mark reach" : "Move mark here"}
+              </button>
+              {reach != null && (
+                <button disabled={busy} onClick={() => setReach(null)}>
+                  Clear mark
+                </button>
+              )}
+            </div>
+          )}
           <div id="speed">
             Playback{" "}
             {[0.25, 0.5, 1].map((n) => (

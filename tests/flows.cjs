@@ -123,6 +123,8 @@ const assert = require("node:assert/strict");
         .getImageData(0, 0, bones.width, bones.height)
         .data.some((x) => x),
     );
+    await p.click("#markReach");
+    assert.match(await p.innerText(".reach"), /Reach marked at 0.05 s/);
     await p.uncheck("#overlay");
     await p.getByText("Skeleton hidden").waitFor();
     await p.check("#overlay");
@@ -168,6 +170,33 @@ const assert = require("node:assert/strict");
     await p.click("#history");
     await p.getByText("Legacy session").click();
     assert.equal(await p.innerText("#report h2:first-child"), "Legacy session");
+    // Existing unscored shadow reports can use their saved evidence offline.
+    const moments = [
+      { phase: "Turn and swing", rating: 3, frame: 3, observation: "Turn" },
+      { phase: "Overhead reach", rating: 4, frame: 7, observation: "Reach" },
+    ];
+    const old = JSON.stringify([
+      {
+        title: "Shadow Training · Earlier",
+        score: null,
+        breakdown: moments,
+        moments,
+      },
+    ]);
+    const calls = requests.length;
+    await p.evaluate(
+      (value) => localStorage.setItem("rally-reports", value),
+      old,
+    );
+    await p.click("#history");
+    await p.getByText(/Partial 70\/100/).click();
+    assert.equal(await p.innerText(".scorecard strong"), "70 / 100");
+    assert.match(await p.innerText(".scorecard"), /PARTIAL SCORE/);
+    assert.equal(
+      await p.evaluate(() => localStorage.getItem("rally-reports")),
+      old,
+    );
+    assert.equal(requests.length, calls);
     assert.deepEqual(errors, []);
     console.log(
       "Passed upload, pairing, playback, overlay, reports, saved scores",
