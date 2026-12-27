@@ -5,7 +5,7 @@
 <div class="hero">
 <div class="tag"><svg viewBox="0 0 24 24"><path d="M10 4Q11 13 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 4ZM19 1v7m-3.5-3.5h7"/></svg>AI VIDEO ANALYSIS</div>
 <h1>Sharpen your<br>technique.</h1>
-<p>Get frame-by-frame feedback and drills tailored to your badminton game.</p>
+<p>See your form score, what to keep and one change to try on your next shot.</p>
 <button class="primary" id="upload"><svg viewBox="0 0 24 24"><path d="M12 16V3M6 9l6-6 6 6M4 15v5h16v-5"/></svg>Upload video</button>
 <button id="example"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg>View sample</button>
 </div>
@@ -53,7 +53,7 @@
 <label>Hitting hand<select id="hand"><option>Right</option><option>Left</option><option>Unsure</option></select></label>
 <label>Start <output id="from"></output><input type="range" id="start" step="0.01" min="0"></label>
 <label>End <output id="to"></output><input type="range" id="end" step="0.01" min="0"></label>
-<p>Select up to 6 seconds. Analysis sends 12 still frames, focus and hitting hand to OpenAI. No audio or full video is sent. API charges may apply.</p>
+<p>Trim to one complete movement, ideally 1–2 seconds. Include the setup and finish. Analysis sends 12 still frames, focus and hitting hand to OpenAI. No audio or full video is sent. API charges may apply.</p>
 <button class="primary" id="analyze">Analyze clip</button><button id="replace">Change video</button></article></div></section>
 <p role="status" id="status"></p>
 <section hidden id="report"></section><section hidden id="sessions"></section>

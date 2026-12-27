@@ -34,3 +34,18 @@ input[type=checkbox]{width:19px;height:19px;margin:0;flex-shrink:0}
 .tools button{background:white;border:1px solid #ccd4cf;border-radius:10px;padding:11px}
 #tracking{font-weight:bold;color:#28561b;font-size:15px}
 @media(max-width:450px){#shadowStart{padding:14px;gap:10px}.tools button{font-size:13px;padding:10px 7px}.split{grid-template-columns:minmax(0,1fr)}}
+
+.scorecard{display:grid;grid-template-columns:1fr 2fr;gap:20px;align-items:center}
+.scorecard strong{font-size:clamp(30px,4vw,54px);letter-spacing:-.05em;display:block;margin-top:6px}
+.scorecard>div+div>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #e1e6df;padding:9px 0}
+.scorecard b{white-space:nowrap}
+.scorecard>small,.scorecard details{grid-column:1/-1;margin:0}
+.scorecard summary{cursor:pointer;font-weight:bold}
+.priority{background:#e6f5d4}
+.priority h3{font-size:23px;margin-top:10px}
+.priority small,.scorecard>div>small:first-child{letter-spacing:1px;font-size:12px;font-weight:bold}
+.reviewGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.reviewGrid button{margin:0;padding:9px 0;color:#376215;text-decoration:underline}
+.reviewGrid .cue{color:#163c24;font-weight:bold}
+.reviewGrid img{margin-bottom:12px}
+@media(max-width:650px){.scorecard{grid-template-columns:1fr;gap:12px}.scorecard strong{font-size:40px}}

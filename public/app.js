@@ -186,30 +186,71 @@ $('analyze').onclick=async()=>{
  try{localStorage.setItem('rally-reports',JSON.stringify([data,...saved()]))}catch{$('status').textContent='Report shown but storage is full or unavailable. This review was not saved.'}
  }catch(e){$('status').textContent=e.message}finally{lock(false)}
 }
+function scorecard(box,data){
+ const section=add(box,'article','')
+ section.className='scorecard'
+ const top=add(section,'div','')
+ add(top,'small','FORM SCORE')
+ add(top,'strong',data.score==null?'Unscored':data.score+' / 100')
+ const rows=add(section,'div','')
+ for(const row of data.breakdown){
+ const line=add(rows,'div','')
+ add(line,'span',row.phase)
+ add(line,'b',row.rating==null?'Not visible':row.rating+' / 5')
+ if(row.reason)add(rows,'small',row.reason)
+ }
+ const n=data.breakdown.filter(r=>r.rating!=null).length
+ add(section,'small',data.score==null?'A score needs three distinct moments, including execution. Film one full movement from setup to recovery.':'AI estimate for this clip · '+n+' of 4 phases rated. Each visible phase counts equally. Hidden phases carry no penalty.')
+ const details=add(section,'details','')
+ add(details,'summary','How scoring works')
+ add(details,'p','Rally divides points earned by available points and rounds the percentage to the nearest whole number. A 0 means the action breaks down, 1 major difficulty, 2 partial execution, 3 functional movement, 4 controlled movement and 5 a clear demonstration of the skill. Compare clips with the same focus, angle and visible phases. This is an informal coaching estimate.')
+}
 function report(data,live=false){
  show('report')
  const box=$('report')
  box.replaceChildren()
  add(box,'h2',data.title)
+ if(data.breakdown)scorecard(box,data)
  add(box,'p',data.summary)
- const grid=add(box,'div','');grid.className='grid'
+ const priority=data.moments.find(m=>data.priority&&m.phase===data.priority)
+ if(priority){
+ const tip=add(box,'article','')
+ tip.className='priority'
+ add(tip,'small','NEXT REP · '+priority.phase.toUpperCase())
+ add(tip,'h3',priority.cue)
+ add(tip,'p',priority.observation+' '+data.why)
+ }
+ if(data.limitation)add(box,'p',data.limitation)
+ if(data.moments.length)add(box,'h2','Movement breakdown')
+ const grid=add(box,'div','');grid.className='grid reviewGrid'
  for(const m of data.moments){
  const card=add(grid,'article','')
  if(m.image){const img=add(card,'img','');img.src=m.image;img.alt='Frame at '+m.time+' seconds'}
- add(card,'h3',m.time?m.time+' s':m.phase)
+ add(card,'h3',(m.phase||m.time+' s')+(m.rating!=null?' · '+m.rating+'/5':''))
+ if(m.time&&m.phase){
+ if(live)add(card,'button','View at '+m.time+' s',()=>{show('editor');video.currentTime=+m.time;video.scrollIntoView({block:'center'})})
+ else add(card,'small',m.time+' s')
+ }
  if(m.angle!=null)add(card,'small','Hitting elbow ≈ '+m.angle+'° · 2D estimate')
  add(card,'p',m.observation)
- add(card,'p',m.cue)
+ add(card,'p',m.cue).className='cue'
  }
+ if(!data.breakdown||priority){
  add(box,'h2',data.moments.length?'Practice drill':'Try filming again')
  add(box,'p',data.drill)
+ if(data.check){add(box,'h3','What to check next');add(box,'p',data.check)}
+ }
  add(box,'button',live?'Return to clip':'Analyze a video',()=>live?show('editor'):openVideo()).className='primary'
  add(box,'button','View sessions',sessions)
 }
-$('example').onclick=()=>report({title:'Sample review · Overhead stroke',summary:'Illustrative example. Your report will include stills and timestamps from your own clip.',moments:[
- {phase:'Preparation',observation:'Your racket hand is below your elbow as you move back.',cue:'Bring the racket up as you turn sideways.'},
- {phase:'Swing',observation:'Your hitting arm is still bent at the highest visible point.',cue:'Reach up comfortably and aim to meet the shuttle slightly in front.'},
- {phase:'Recovery',observation:'Your weight stays on your rear foot after the swing.',cue:'Finish balanced and take a small step toward base.'}],drill:'Shadow five slow overhead swings. Pause at the ready position and after recovery to check your balance. Repeat twice.'})
+$('example').onclick=()=>{
+ const moments=[
+ {phase:'Preparation',rating:4,observation:'You turn your hitting shoulder back before your hand rises.',cue:'Keep that early turn.'},
+ {phase:'Turn and swing',rating:3,observation:'Your upper arm starts forward while your chest still faces sideways.',cue:'Start opening your chest as your elbow rises.'},
+ {phase:'Overhead reach',rating:2,observation:'At the highest visible point, your hand is behind your head and you lean back.',cue:'Reach up just in front of your hitting shoulder.'},
+ {phase:'Finish and recovery',rating:4,observation:'You finish upright and return both hands to ready position.',cue:'Keep that balanced finish.'}]
+ report({title:'Sample review · Shadow Training',score:65,breakdown:moments,moments,summary:'Illustrative example. Keep the early shoulder turn and balanced finish.',priority:'Overhead reach',why:'Reaching behind you can make it harder to move forward after the swing.',drill:'Do five slow swings without a racket, pausing at the top. Then do five continuous swings with the same reach.',check:'Film from your hitting side. Look for your hand just ahead of your shoulder without leaning back in four of five swings.'})
+}
 function sessions(){
  show('sessions')
  const box=$('sessions'),items=saved()
@@ -218,7 +259,7 @@ function sessions(){
  add(box,'p',items.length?'Saved in this browser.':'Your first video review will appear here.')
  items.forEach((item,i)=>{
  const row=add(box,'article','')
- add(row,'button',item.title,()=>report(item))
+ add(row,'button',item.title+(item.score!=null?' · '+item.score+'/100':''),()=>report(item))
  add(row,'button','Delete',()=>{if(confirm('Delete this review and its frames?')){items.splice(i,1);localStorage.setItem('rally-reports',JSON.stringify(items));sessions()}})
  })
  add(box,'button','Analyze a video',openVideo).className='primary'
