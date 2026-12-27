@@ -28,7 +28,26 @@ function seek(video, t) {
   });
 }
 
-export async function analyze(video, tracker, a, b, focus, hand, status) {
+// Replace the nearest sample so the exact reach is included without an extra upload.
+export function sampleTimes(a, b, reach) {
+  const interval = (b - a) / 12;
+  const times = Array.from({ length: 12 }, (_, i) => a + (i + 0.5) * interval);
+  if (Number.isFinite(reach) && reach >= a && reach < b) {
+    times[Math.min(11, Math.floor((reach - a) / interval))] = reach;
+  }
+  return times;
+}
+
+export async function analyze(
+  video,
+  tracker,
+  a,
+  b,
+  focus,
+  hand,
+  status,
+  reach,
+) {
   const frames = [],
     times = [],
     marks = [];
@@ -39,8 +58,11 @@ export async function analyze(video, tracker, a, b, focus, hand, status) {
     scale = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight));
   canvas.width = video.videoWidth * scale;
   canvas.height = video.videoHeight * scale;
-  for (let i = 0; i < 12; i++) {
-    const t = a + ((b - a) * (i + 0.5)) / 12;
+  for (const t of sampleTimes(
+    a,
+    b,
+    focus === "Shadow Training" ? reach : null,
+  )) {
     await seek(video, t);
     canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
     let jpeg = canvas.toDataURL("image/jpeg", 0.8);

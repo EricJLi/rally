@@ -1,3 +1,9 @@
+import { shadowResult } from "../lib/shadow-score.mjs";
+function scoreLabel(item) {
+  if (item.score != null) return " · " + item.score + "/100";
+  const partial = shadowResult(item)?.partial;
+  return partial == null ? "" : " · Partial " + partial + "/100";
+}
 import React, { useState, useRef, useEffect } from "react";
 const key = "rally-reports";
 const read = () => JSON.parse(localStorage.getItem(key) || "[]");
@@ -65,7 +71,7 @@ export default function Sessions({ report, open, status }) {
         <article key={i}>
           <button onClick={() => report(item)}>
             {item.title}
-            {item.score != null ? " · " + item.score + "/100" : ""}
+            {scoreLabel(item)}
           </button>
           <button
             onClick={() => {

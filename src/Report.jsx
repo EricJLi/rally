@@ -1,11 +1,17 @@
+import { shadowResult } from "../lib/shadow-score.mjs";
 import React, { Fragment } from "react";
-function Scorecard({ score, breakdown }) {
+function Scorecard({ data, live }) {
+  const { score, breakdown } = data;
+  const result = shadowResult(data);
+  const value = score ?? result?.partial;
   const n = breakdown.filter((r) => r.rating != null).length;
   return (
     <article className="scorecard">
       <div>
-        <small>FORM SCORE</small>
-        <strong>{score == null ? "Unscored" : score + " / 100"}</strong>
+        <small>
+          {result?.partial != null ? "PARTIAL SCORE" : "FORM SCORE"}
+        </small>
+        <strong>{value == null ? "Unscored" : value + " / 100"}</strong>
       </div>
       <div>
         {breakdown.map((row) => (
@@ -19,11 +25,23 @@ function Scorecard({ score, breakdown }) {
         ))}
       </div>
       <small>
-        {score == null
-          ? "A score needs three distinct moments, including execution. Film one full movement from setup to recovery."
-          : "AI estimate for this clip · " +
-            n +
-            " of 4 phases rated. Each visible phase counts equally. Hidden phases carry no penalty."}
+        {result ? (
+          <>
+            {result.partial != null && (
+              <b>Based on {result.count} of 4 phases only. </b>
+            )}
+            {result.reason}{" "}
+            {live
+              ? "Return to the clip, pause at your highest reach and select “Mark reach” before analyzing again."
+              : "For another attempt, select one swing and mark your highest reach before analysis."}
+          </>
+        ) : score == null ? (
+          "A score needs three distinct moments, including execution. Film one full movement from setup to recovery."
+        ) : (
+          "AI estimate for this clip · " +
+          n +
+          " of 4 phases rated. Each visible phase counts equally. Hidden phases carry no penalty."
+        )}
       </small>
       <details>
         <summary>How scoring works</summary>
@@ -46,9 +64,7 @@ export default function Report({ data, live, replay, open, sessions }) {
   return (
     <section id="report">
       <h2>{data.title}</h2>
-      {data.breakdown && (
-        <Scorecard score={data.score} breakdown={data.breakdown} />
-      )}
+      {data.breakdown && <Scorecard data={data} live={live} />}
       <p>{data.summary}</p>
       {priority && (
         <article className="priority">
