@@ -49,3 +49,9 @@ input[type=checkbox]{width:19px;height:19px;margin:0;flex-shrink:0}
 .reviewGrid .cue{color:#163c24;font-weight:bold}
 .reviewGrid img{margin-bottom:12px}
 @media(max-width:650px){.scorecard{grid-template-columns:1fr;gap:12px}.scorecard strong{font-size:40px}}
+#sessions article{gap:16px}
+#deleteSession>div{display:flex;justify-content:flex-end;gap:16px}
+#deleteSession button{padding:13px 16px;border-radius:10px}
+#confirmDelete{color:white;background:#a32a19}
+#deleteError{color:#962a1a}
+#deleteError:empty{display:none}
