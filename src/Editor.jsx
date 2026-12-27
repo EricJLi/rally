@@ -25,6 +25,59 @@ export default function Editor({
   const [duration, setDuration] = useState(0);
   const [[start, end], setRange] = useState([0, 0]);
   const [rate, setRate] = useState(1);
+  const [previewing, setPreviewing] = useState(false);
+  // Only the explicit preview action owns a stop boundary. A native seek
+  // (including Safari resuming after a drag) returns to full-video playback.
+  const preview = useRef(null);
+  function endPreview() {
+    preview.current = null;
+    setPreviewing(false);
+  }
+  async function togglePreview() {
+    const video = videoRef.current;
+    if (preview.current) {
+      endPreview();
+      video.pause();
+      return;
+    }
+    const selection = { start, end, starting: true };
+    preview.current = selection;
+    setPreviewing(true);
+    try {
+      video.currentTime = start;
+      selection.starting = video.seeking;
+      await video.play();
+    } catch {
+      if (preview.current === selection) {
+        endPreview();
+        status("Could not play the selection. Try the video’s Play button.");
+      }
+    }
+  }
+  function handleSeeking(event) {
+    const selection = preview.current;
+    if (!selection) return;
+    if (
+      !selection.starting ||
+      Math.abs(event.currentTarget.currentTime - selection.start) > 0.05
+    ) {
+      endPreview();
+    }
+  }
+  function checkBoundary(event) {
+    const video = event.currentTarget;
+    const selection = preview.current;
+    if (
+      selection &&
+      !selection.starting &&
+      !video.seeking &&
+      !video.paused &&
+      video.currentTime >= selection.end
+    ) {
+      endPreview();
+      video.pause();
+    }
+  }
   useEffect(() => {
     const instance = shadowPlayer(
       videoRef.current,
@@ -42,6 +95,7 @@ export default function Editor({
     setRate(n);
   }
   function metadata() {
+    endPreview();
     const length = Math.floor(videoRef.current.duration * 100) / 100;
     if (!Number.isFinite(length) || length < 0.2) return fail();
     setDuration(length);
@@ -51,12 +105,13 @@ export default function Editor({
     ready();
   }
   function seek(t) {
+    endPreview();
     const video = videoRef.current;
     video.pause();
     video.currentTime = t;
   }
   function step(delta) {
-    seek(Math.max(start, Math.min(end, videoRef.current.currentTime + delta)));
+    seek(Math.max(0, Math.min(duration, videoRef.current.currentTime + delta)));
   }
   function trim(from, value) {
     let a = start,
@@ -71,14 +126,9 @@ export default function Editor({
     setRange([a, b]);
     seek(from ? a : b);
   }
-  function play() {
-    const video = videoRef.current;
-    if (busy || !active) video.pause();
-    else if (video.currentTime >= end - 0.02 || video.currentTime < start)
-      video.currentTime = start;
-  }
   async function submit() {
     const video = videoRef.current;
+    endPreview();
     setBusy(true);
     video.pause();
     try {
@@ -125,13 +175,31 @@ export default function Editor({
               src={clip}
               onLoadedMetadata={metadata}
               onError={fail}
-              onPlay={play}
-              onTimeUpdate={(e) => {
-                if (!e.target.paused && e.target.currentTime >= end)
-                  e.target.pause();
+              onPlay={(e) => {
+                if (busy || !active) e.currentTarget.pause();
               }}
+              onPause={endPreview}
+              onSeeking={handleSeeking}
+              onSeeked={() => {
+                if (preview.current) preview.current.starting = false;
+              }}
+              onTimeUpdate={checkBoundary}
+              onRateChange={(e) => setRate(e.currentTarget.playbackRate)}
             />
             <canvas id="bones" ref={overlay} aria-hidden="true" />
+          </div>
+          <div className="previewRange">
+            <button
+              type="button"
+              id="playSelection"
+              disabled={busy}
+              onClick={togglePreview}
+            >
+              {previewing ? "Pause selection" : "Play selection"}
+            </button>
+            <span>
+              {start.toFixed(2)}–{end.toFixed(2)} s
+            </span>
           </div>
           <div id="trackingTools" hidden={!shadow}>
             <div className="tools">
@@ -228,10 +296,10 @@ export default function Editor({
             />
           </label>
           <p>
-            Trim to one complete movement, ideally 1–2 seconds. Include the
-            setup and finish. Analysis sends 12 still frames, focus and hitting
-            hand to OpenAI. No audio or full video is sent. API charges may
-            apply.
+            Use the video controls to browse the full recording. Select one
+            movement for analysis, ideally 1–2 seconds. Include the setup and
+            finish. Analysis sends 12 still frames, focus and hitting hand to
+            OpenAI. No audio or full video is sent. API charges may apply.
           </p>
           <button
             className="primary"
