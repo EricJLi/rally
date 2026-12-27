@@ -11,7 +11,7 @@ const errors=[]
 p.on('pageerror',e=>errors.push(e.message))
 await p.route('https://rally.test/**',r=>{
  const f=new URL(r.request().url()).pathname
- return r.fulfill({path:'public'+(f==='/'?'/index.html':f),...(f.endsWith('mjs')?{contentType:'text/javascript'}:{})})
+ return r.fulfill({path:'dist'+(f==='/'?'/index.html':f),...(f.endsWith('mjs')?{contentType:'text/javascript'}:{})})
 })
 await p.goto('https://rally.test/')
 const seed=[{title:'Old',moments:[]},{title:'New',score:70,moments:[]}]
