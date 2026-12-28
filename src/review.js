@@ -54,6 +54,7 @@ export async function analyze(
     marks = [];
   const shadow = focus === "Shadow Training";
   let swing = null;
+  let comparisonTrack;
   if (shadow && (await tracker.ready())) {
     const samples = [];
     const count = Math.max(12, Math.min(96, Math.ceil((b - a) * 24)));
@@ -78,6 +79,7 @@ export async function analyze(
         video.videoHeight,
         reach,
       );
+      if (swing) comparisonTrack = samples;
     } catch {
       status("Pose tracking unavailable. Using video frames.");
     } finally {
@@ -124,6 +126,7 @@ export async function analyze(
       localOnly: true,
     };
   }
+  if (comparisonTrack) data.comparisonTrack = comparisonTrack;
   if (shadow) data.swing = swing ? { ...swing, start: a, end: b } : swing;
   if (swing)
     for (const phase of swing.phases) {

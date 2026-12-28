@@ -1,9 +1,12 @@
+import PoseLayer from "./PoseLayer";
+import referenceTrack from "./axelsen.json";
 import React, { useEffect, useRef, useState } from "react";
 import "./compare.css";
 
 // VA Academy excerpt starts at 39.00 s. Peak wrist height is at 40.71 s.
 const peak = 1.71;
-export default function Compare({ clip, swing }) {
+export default function Compare({ clip, swing, track }) {
+  const [overlay, setOverlay] = useState(true);
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
@@ -110,38 +113,62 @@ export default function Compare({ clip, swing }) {
           <div className="duel">
             <div>
               <strong>You</strong>
-              <video
-                muted
-                playsInline
-                preload="auto"
-                ref={mine}
-                src={clip}
-                onLoadedMetadata={loaded}
-                onError={() => {
-                  pause();
-                  setError(true);
-                }}
-              />
+              <div className="poseScreen">
+                <video
+                  muted
+                  playsInline
+                  preload="auto"
+                  ref={mine}
+                  src={clip}
+                  onLoadedMetadata={loaded}
+                  onError={() => {
+                    pause();
+                    setError(true);
+                  }}
+                />
+                {overlay && track && (
+                  <PoseLayer video={mine} rows={track} hand={swing.hand} />
+                )}
+              </div>
             </div>
             <div>
               <strong>Viktor Axelsen</strong>
-              <video
-                muted
-                playsInline
-                preload="auto"
-                ref={pro}
-                src="/axelsen-overhead.mp4"
-                onLoadedMetadata={loaded}
-                onError={() => {
-                  pause();
-                  setError(true);
-                }}
+              <div
+                className="poseScreen"
                 style={{
                   transform: swing.hand === "Left" ? "scaleX(-1)" : undefined,
                 }}
-              />
+              >
+                <video
+                  muted
+                  playsInline
+                  preload="auto"
+                  ref={pro}
+                  src="/axelsen-overhead.mp4"
+                  onLoadedMetadata={loaded}
+                  onError={() => {
+                    pause();
+                    setError(true);
+                  }}
+                />
+                {overlay && (
+                  <PoseLayer video={pro} rows={referenceTrack} hand="Right" />
+                )}
+              </div>
             </div>
           </div>
+          <button
+            className="poseToggle"
+            aria-pressed={overlay}
+            onClick={() => setOverlay(!overlay)}
+          >
+            {overlay ? "Hide skeletons" : "Show skeletons"}
+          </button>
+          {overlay && (
+            <small>
+              Green marks the hitting arm. Blue shows the rest of the body.
+            </small>
+          )}
           {error ? (
             <p>Couldn’t load both clips. Close the comparison and try again.</p>
           ) : !ready ? (

@@ -204,6 +204,28 @@ const assert = require("node:assert/strict");
           (v) => !v.seeking,
         ),
       );
+      const overlays = p.locator(".duel canvas");
+      assert.equal(await overlays.count(), 2);
+      assert.ok(
+        await overlays.evaluateAll((cs) =>
+          cs.every((c) =>
+            c
+              .getContext("2d")
+              .getImageData(0, 0, c.width, c.height)
+              .data.some((n) => n > 0),
+          ),
+        ),
+      );
+      await p.getByText("Hide skeletons").click();
+      assert.equal(await overlays.count(), 0);
+      await p.getByText("Show skeletons").click();
+      assert.equal(await overlays.count(), 2);
+      assert.ok(
+        await p.evaluate(
+          () =>
+            !localStorage.getItem("rally-reports").includes("comparisonTrack"),
+        ),
+      );
       const centers = await clips.evaluateAll((v) =>
         v.map((e) => e.currentTime),
       );
