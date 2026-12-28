@@ -12,10 +12,10 @@ function review({frames,focus,hand,pose}){
  const content=[{type:'input_text',text:`Badminton training footage. Focus: ${focus}. Hitting hand: ${hand}. Frames are in time order, numbered 1 to 12.`}]
  if(focus==='Shadow Training'&&pose){
  const phases=['Preparation','Loading','Acceleration','Maximum reach','Follow-through','Recovery']
- const metrics=['Reach height','Elbow extension','Elbow opening','Follow-through']
+ const metrics=['Reach height','Elbow extension','Elbow opening','Follow-through','Elbow preparation']
  const events=Array.isArray(pose.phases)?pose.phases.slice(0,6).map((n,i)=>Number.isInteger(n)&&n>=1&&n<=12&&phases.includes(pose.names?.[i])?pose.names[i]+' at frame '+n:null).filter(Boolean):[]
- const values=Array.isArray(pose.metrics)?pose.metrics.slice(0,4).filter(m=>Array.isArray(m)&&metrics.includes(m[0])&&Number.isFinite(m[1])).map(m=>m[0]+' '+m[1]+(m[0].startsWith('Elbow')?' degrees':' torso lengths')):[]
- content.push({type:'input_text',text:'Approximate 2D pose estimates. Samples are unevenly spaced. Check against images, prioritize visible evidence, never infer true joint angles or speed. '+[...events,...values].join(', ')})
+ const values=Array.isArray(pose.metrics)?pose.metrics.slice(0,metrics.length).filter(m=>Array.isArray(m)&&metrics.includes(m[0])&&Number.isFinite(m[1])).map(m=>m[0]+' '+m[1]+(m[0].startsWith('Elbow')?' degrees':' torso lengths')):[]
+ content.push({type:'input_text',text:'Approximate 2D pose estimates. Samples are unevenly spaced. Check against images, prioritize visible evidence, never infer true joint angles or speed. Elbow preparation measures upper arm lift from the downward torso axis before acceleration. If visibly low, suggest raising the elbow comfortably during the turn before driving forward and up. Allow personal variation. '+[...events,...values].join(', ')})
  }
  frames.forEach((image_url,i)=>content.push({type:'input_text',text:'Frame '+(i+1)},{type:'input_image',image_url,detail:'high'}))
  const payload={model:process.env.OPENAI_MODEL||'gpt-4.1-mini',store:false,input:[{role:'user',content}],instructions:instructions(focus),text:{format:{type:'json_schema',name:'review',strict:true,schema}}}

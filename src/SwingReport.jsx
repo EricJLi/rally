@@ -11,6 +11,8 @@ export default function SwingReport({ swing, live, replay }) {
       </p>
     );
   const { score, phases, metrics, coverage, hand } = swing;
+  const reach = metrics.find((m) => m.name === "Reach height");
+  const reference = reach?.reference;
   const current = phases[index];
   return (
     <section className="motion">
@@ -57,6 +59,31 @@ export default function SwingReport({ swing, live, replay }) {
               {m.unit} reference
             </small>
           ))}
+          {reference && (
+            <p>
+              Your wrist rose {reach.value}× torso length above your hitting
+              shoulder. In {reference.swings} of Viktor Axelsen’s practice
+              swings, the measured range was {reference.min}–{reference.max}×.
+              The median ({reach.benchmark}×) earns full reach points. These are
+              2D estimates from one camera angle with a racket. The other
+              benchmarks are coaching estimates.
+            </p>
+          )}
+          {metrics.some((m) => m.name === "Elbow preparation") && (
+            <p>
+              Elbow preparation measures the angle between the upper arm and
+              torso before acceleration. Rally estimates 75° as a comfortable
+              margin below a right angle. The cue comes from{" "}
+              <a
+                href="https://www.youtube.com/watch?v=k9-vZWgVH-Q&t=313s"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Axelsen’s demonstration at 5:13
+              </a>
+              . Rally chose the threshold. Lifting higher earns no extra points.
+            </p>
+          )}
         </details>
       </article>
       <h2>Swing phases</h2>

@@ -15,7 +15,7 @@ const edges = [
   [28, 32],
 ];
 const limbs = { Right: [12, 14, 16], Left: [11, 13, 15] };
-function draw(ctx, points, hand) {
+export function draw(ctx, points, hand) {
   const { width: w, height: h } = ctx.canvas;
   const arm = limbs[hand] || [],
     size = Math.max(w, h) / 260;
