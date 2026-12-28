@@ -81,3 +81,10 @@ for (const side of [11, 12]) {
   assert.ok(low.score < detected.score);
 }
 console.log("Swing tests passed");
+const reach = detected.metrics.find((m) => m.name === "Reach height");
+assert.equal(reach.benchmark, 1.03);
+assert.deepEqual(reach.reference, { swings: 3, min: 1.01, max: 1.09 });
+assert.equal(reach.score, 100);
+const reduced = lower.metrics.find((m) => m.name === "Reach height");
+assert.equal(reduced.score, Math.round((100 * 0.65 * 1.18) / 1.03));
+assert.equal(run(series(11), "Left").metrics[0].benchmark, reach.benchmark);
