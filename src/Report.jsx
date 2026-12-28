@@ -90,7 +90,9 @@ export default function Report({ data, clip, live, replay, open, sessions }) {
           )}
         </article>
       )}
-      {live && clip && data.swing && <Compare clip={clip} swing={data.swing} />}
+      {live && clip && data.swing && (
+        <Compare track={data.comparisonTrack} clip={clip} swing={data.swing} />
+      )}
       {data.swing !== undefined && (
         <SwingReport swing={data.swing} live={live} replay={replay} />
       )}

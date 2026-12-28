@@ -14,7 +14,8 @@
 .duel strong {
   font-size: clamp(13px, 3vw, 17px);
 }
-.duel video {
+.poseScreen {
+  position: relative;
   margin-top: 6px;
   display: block;
   width: 100%;
@@ -22,6 +23,23 @@
   background: #101c1a;
   object-fit: contain;
   border-radius: 12px;
+}
+.poseScreen video,
+.poseScreen canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  pointer-events: none;
+}
+.compare .poseToggle {
+  margin-bottom: 6px;
+}
+.compare .poseToggle + small {
+  display: block;
+  margin-bottom: 12px;
 }
 .compare input {
   display: block;

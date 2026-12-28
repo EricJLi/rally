@@ -81,7 +81,8 @@ function App() {
     show("report");
     if (live) {
       try {
-        save(data);
+        const { comparisonTrack, ...saved } = data;
+        save(saved);
       } catch {
         setStatus(
           "Report shown but storage is full or unavailable. This review was not saved.",
