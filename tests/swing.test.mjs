@@ -88,3 +88,14 @@ assert.equal(reach.score, 100);
 const reduced = lower.metrics.find((m) => m.name === "Reach height");
 assert.equal(reduced.score, Math.round((100 * 0.65 * 1.18) / 1.03));
 assert.equal(run(series(11), "Left").metrics[0].benchmark, reach.benchmark);
+import { localCoach } from "../lib/local-coach.mjs";
+assert.match(localCoach(detected).detail, /repeat/);
+assert.equal(localCoach(null), null);
+assert.match(localCoach({ ...detected, score: null }).cue, /full swing/);
+const lowReach = {
+  ...detected,
+  metrics: detected.metrics.map((m) =>
+    m.name === "Reach height" ? { ...m, score: 50 } : m,
+  ),
+};
+assert.match(localCoach(lowReach).cue, /Reach up/);

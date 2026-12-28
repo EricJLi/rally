@@ -1,3 +1,4 @@
+import { localCoach } from "../lib/local-coach.mjs";
 import SwingReport from "./SwingReport";
 import { shadowResult } from "../lib/shadow-score.mjs";
 import React, { Fragment } from "react";
@@ -59,12 +60,26 @@ function Scorecard({ data, live }) {
   );
 }
 export default function Report({ data, live, replay, open, sessions }) {
+  const local = data.localOnly ? localCoach(data.swing) : null;
   const priority = data.moments.find(
     (m) => data.priority && m.phase === data.priority,
   );
   return (
     <section id="report">
       <h2>{data.title}</h2>
+      {local && (
+        <article className="priority">
+          <small>ON-DEVICE COACHING · TRY THIS NEXT</small>
+          <h3>{local.cue}</h3>
+          <p>{local.detail}</p>
+          <p>
+            <b>Practice</b> {local.drill}
+          </p>
+          <p>
+            <b>On replay</b> {local.check}
+          </p>
+        </article>
+      )}
       <p>{data.summary}</p>
       {priority && (
         <article className="priority">

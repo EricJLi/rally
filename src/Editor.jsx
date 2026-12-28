@@ -333,6 +333,13 @@ export default function Editor({
             {shadow ? " and detected phase and movement measurements" : ""} to
             OpenAI. No audio or full video is sent. API charges may apply.
           </p>
+          {shadow && !sessionStorage.getItem("rallyAccess") && (
+            <p>
+              AI access is off in this tab. You can still get swing tips if
+              tracking works. For AI feedback, open your private Rally link or
+              scan a fresh QR code.
+            </p>
+          )}
           <button
             className="primary"
             id="analyze"

@@ -18,6 +18,11 @@ const assert = require("node:assert/strict");
       if (f === "/api/review") {
         const body = r.request().postDataJSON();
         requests.push({ body, auth: r.request().headers().authorization });
+        if (process.env.SWING_FIXTURE && body.pose)
+          return r.fulfill({
+            status: 403,
+            json: { error: "Open your private Rally link." },
+          });
         if (body.action === "pair")
           return r.fulfill({
             json: { token: "phone", expires: Date.now() + 60000 },
@@ -164,6 +169,9 @@ const assert = require("node:assert/strict");
     assert.equal(requests.at(-1).body.frames.length, 12);
     assert.equal(requests.at(-1).body.focus, "Shadow Training");
     if (process.env.SWING_FIXTURE) {
+      const tips = await p.innerText("#report .priority");
+      for (const part of ["ON-DEVICE COACHING", "Practice", "On replay"])
+        assert.ok(tips.includes(part));
       const pose = requests.at(-1).body.pose;
       assert.ok(pose.names.includes("Maximum reach"));
       assert.ok(pose.metrics.length >= 2);
