@@ -33,15 +33,15 @@ function Scorecard({ data, live }) {
             )}
             {result.reason}{" "}
             {live
-              ? "Return to the clip, pause at your highest reach and select “Mark reach” before analyzing again."
-              : "For another attempt, select one swing and mark your highest reach before analysis."}
+              ? "Pause when your hand is highest, tap “Mark reach” and try again."
+              : "Pick one swing and mark where your hand reaches highest."}
           </>
         ) : score == null ? (
-          "A score needs three distinct moments, including execution. Film one full movement from setup to recovery."
+          "Film the whole move from start to finish. To score it, I need to see the main action and two other moments."
         ) : (
           "AI estimate for this clip · " +
           n +
-          " of 4 phases rated. Each visible phase counts equally. Hidden phases carry no penalty."
+          " of 4 phases rated. Each part counts equally. You don’t lose points for what’s out of view."
         )}
       </small>
       <details>
@@ -65,23 +65,33 @@ export default function Report({ data, live, replay, open, sessions }) {
   return (
     <section id="report">
       <h2>{data.title}</h2>
+      <p>{data.summary}</p>
+      {priority && (
+        <article className="priority">
+          <small>TRY THIS NEXT · {priority.phase.toUpperCase()}</small>
+          <h3>{priority.cue}</h3>
+          <p>
+            {priority.observation} {data.why}
+          </p>
+          {data.drill && (
+            <p>
+              <b>Practice</b> {data.drill}
+            </p>
+          )}
+          {data.check && (
+            <p>
+              <b>On replay</b> {data.check}
+            </p>
+          )}
+        </article>
+      )}
       {data.swing !== undefined && (
         <SwingReport swing={data.swing} live={live} replay={replay} />
       )}
       {data.swing && data.breakdown && <h2>AI coaching</h2>}
       {data.breakdown && <Scorecard data={data} live={live} />}
-      <p>{data.summary}</p>
-      {priority && (
-        <article className="priority">
-          <small>NEXT REP · {priority.phase.toUpperCase()}</small>
-          <h3>{priority.cue}</h3>
-          <p>
-            {priority.observation} {data.why}
-          </p>
-        </article>
-      )}
       {data.limitation && <p>{data.limitation}</p>}
-      {data.moments.length > 0 && <h2>Movement breakdown</h2>}
+      {data.moments.length > 0 && <h2>Watch your movement</h2>}
       <div className="grid reviewGrid">
         {data.moments.map((m, i) => (
           <article key={i}>
@@ -109,20 +119,24 @@ export default function Report({ data, live, replay, open, sessions }) {
           </article>
         ))}
       </div>
-      {!data.localOnly && (!data.breakdown || priority) && (
-        <>
-          <h2>
-            {data.moments.length ? "Practice drill" : "Try filming again"}
-          </h2>
-          <p>{data.drill}</p>
-          {data.check && (
-            <>
-              <h3>What to check next</h3>
-              <p>{data.check}</p>
-            </>
-          )}
-        </>
-      )}
+      {!data.localOnly &&
+        !data.breakdown &&
+        !priority &&
+        data.drill &&
+        data.drill !== data.limitation && (
+          <>
+            <h2>
+              {data.moments.length ? "Practice drill" : "Try filming again"}
+            </h2>
+            <p>{data.drill}</p>
+            {data.check && (
+              <>
+                <h3>What to check next</h3>
+                <p>{data.check}</p>
+              </>
+            )}
+          </>
+        )}
       <button className="primary" onClick={live ? () => replay() : open}>
         {live ? "Return to clip" : "Analyze a video"}
       </button>

@@ -184,6 +184,10 @@ const assert = require("node:assert/strict");
     assert.equal(await p.locator("#sessions article").count(), 2);
     await p.locator("#sessions article button").first().click();
     assert.equal(await p.innerText(".scorecard strong"), "80 / 100");
+    const advice = await p.innerText("#report .priority");
+    for (const line of ["Step", "Practice", "Test goal"])
+      assert.ok(advice.includes(line));
+    assert.equal((await p.innerText("#report")).split("Test goal").length, 2);
     await p.evaluate(() =>
       localStorage.setItem(
         "rally-reports",
