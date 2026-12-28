@@ -160,6 +160,7 @@ function App() {
         {page === "report" && (
           <Report
             {...review}
+            clip={clip}
             replay={replay}
             open={() => open()}
             sessions={sessions}

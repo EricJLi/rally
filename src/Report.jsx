@@ -1,3 +1,4 @@
+import Compare from "./Compare";
 import SwingReport from "./SwingReport";
 import { shadowResult } from "../lib/shadow-score.mjs";
 import React, { Fragment } from "react";
@@ -58,7 +59,7 @@ function Scorecard({ data, live }) {
     </article>
   );
 }
-export default function Report({ data, live, replay, open, sessions }) {
+export default function Report({ data, clip, live, replay, open, sessions }) {
   const priority = data.moments.find(
     (m) => data.priority && m.phase === data.priority,
   );
@@ -89,6 +90,7 @@ export default function Report({ data, live, replay, open, sessions }) {
           )}
         </article>
       )}
+      {live && clip && data.swing && <Compare clip={clip} swing={data.swing} />}
       {data.swing !== undefined && (
         <SwingReport swing={data.swing} live={live} replay={replay} />
       )}

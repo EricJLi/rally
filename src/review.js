@@ -124,7 +124,7 @@ export async function analyze(
       localOnly: true,
     };
   }
-  if (shadow) data.swing = swing;
+  if (shadow) data.swing = swing ? { ...swing, start: a, end: b } : swing;
   if (swing)
     for (const phase of swing.phases) {
       const i = selected.indexOf(phase.time);
