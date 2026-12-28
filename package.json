@@ -14,7 +14,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/coaching.test.mjs",
-    "test:browser": "npm run build && node tests/sessions.cjs && node tests/flows.cjs && node tests/player.cjs"
+    "test": "node tests/coaching.test.mjs && node tests/swing.test.mjs",
+    "test:browser": "npm run build && node tests/sessions.cjs && node tests/flows.cjs && SWING_FIXTURE=1 node tests/flows.cjs && node tests/player.cjs"
   }
 }

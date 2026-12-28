@@ -244,7 +244,7 @@ export default function Editor({
             <div className="reach">
               <small>
                 {reach == null
-                  ? "Optional: pause at your highest reach to include that frame in the review."
+                  ? "Rally detects your swing automatically. Pause at your highest reach to override detection."
                   : "Reach marked at " + reach.toFixed(2) + " s"}
               </small>
               <button disabled={busy} id="markReach" onClick={markReach}>
@@ -329,7 +329,8 @@ export default function Editor({
           <p>
             Use the video controls to browse the full recording. Select one
             movement for analysis, ideally 1–2 seconds. Include the setup and
-            finish. Analysis sends 12 still frames, focus and hitting hand to
+            finish. Analysis sends 12 still frames, focus, hitting hand
+            {shadow ? " and detected phase and movement measurements" : ""} to
             OpenAI. No audio or full video is sent. API charges may apply.
           </p>
           <button

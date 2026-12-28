@@ -62,7 +62,8 @@ export function shadowPlayer(video, overlay, message) {
     disposed = false;
   const sample = document.createElement("canvas"),
     sx = sample.getContext("2d");
-  let loading,
+  let scanning = false,
+    loading,
     model,
     active = false,
     previous = -1,
@@ -108,6 +109,7 @@ export function shadowPlayer(video, overlay, message) {
   function render() {
     scheduled = false;
     if (
+      scanning ||
       !active ||
       !visible ||
       failed ||
@@ -181,10 +183,24 @@ export function shadowPlayer(video, overlay, message) {
   for (const event of events) video.addEventListener(event, queue);
   return {
     async ready() {
-      if (active && visible)
-        try {
-          await loading;
-        } catch {}
+      if (!active) return false;
+      try {
+        await (loading ??= load());
+        return !!model;
+      } catch {
+        loading = null;
+        return false;
+      }
+    },
+    scan(value) {
+      scanning = value;
+      if (!value) {
+        previous = -1;
+        queue();
+      }
+    },
+    landmarks() {
+      return detect(video);
     },
     configure(enabled, show, side) {
       active = enabled;

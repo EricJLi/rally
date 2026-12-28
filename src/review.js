@@ -1,3 +1,4 @@
+import { detectSwing, swingTimes } from "../lib/swing.mjs";
 export async function api(body) {
   const res = await fetch("/api/review", {
     method: "POST",
@@ -51,18 +52,48 @@ export async function analyze(
   const frames = [],
     times = [],
     marks = [];
-  await tracker.ready();
+  const shadow = focus === "Shadow Training";
+  let swing = null;
+  if (shadow && (await tracker.ready())) {
+    const samples = [];
+    const count = Math.max(12, Math.min(96, Math.ceil((b - a) * 24)));
+    const grid = Array.from(
+      { length: count },
+      (_, i) => a + ((b - a) * (i + 0.5)) / count,
+    );
+    if (reach != null && reach >= a && reach < b)
+      grid[Math.min(count - 1, Math.floor(((reach - a) * count) / (b - a)))] =
+        reach;
+    tracker.scan(true);
+    try {
+      for (const [i, t] of grid.entries()) {
+        if (i % 4 === 0) status("Tracking swing · " + (i + 1) + " of " + count);
+        await seek(video, t);
+        samples.push({ t, points: tracker.landmarks() });
+      }
+      swing = detectSwing(
+        samples,
+        hand,
+        video.videoWidth,
+        video.videoHeight,
+        reach,
+      );
+    } catch {
+      status("Pose tracking unavailable. Using video frames.");
+    } finally {
+      tracker.scan(false);
+    }
+  }
   status("Preparing 12 frames…");
 
   const canvas = document.createElement("canvas"),
     scale = Math.min(1, 960 / Math.max(video.videoWidth, video.videoHeight));
   canvas.width = video.videoWidth * scale;
   canvas.height = video.videoHeight * scale;
-  for (const t of sampleTimes(
-    a,
-    b,
-    focus === "Shadow Training" ? reach : null,
-  )) {
+  const selected = swing
+    ? swingTimes(swing, a, b)
+    : sampleTimes(a, b, focus === "Shadow Training" ? reach : null);
+  for (const t of selected) {
     await seek(video, t);
     canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
     let jpeg = canvas.toDataURL("image/jpeg", 0.8);
@@ -75,7 +106,39 @@ export async function analyze(
     times.push(t.toFixed(2));
   }
   status("Reviewing your movement with OpenAI…");
-  const data = await api({ frames, focus, hand });
+  const pose = swing
+    ? {
+        phases: swing.phases.map((p) => selected.indexOf(p.time) + 1),
+        names: swing.phases.map((p) => p.name),
+        metrics: swing.metrics.map((m) => [m.name, m.value]),
+      }
+    : undefined;
+  let data;
+  try {
+    data = await api({ frames, focus, hand: swing?.hand || hand, pose });
+  } catch (error) {
+    if (!swing) throw error;
+    data = {
+      moments: [],
+      summary: "On-device analysis only. " + error.message,
+      localOnly: true,
+    };
+  }
+  if (shadow) data.swing = swing;
+  if (swing)
+    for (const phase of swing.phases) {
+      const i = selected.indexOf(phase.time);
+      // A compact still keeps the entire phase timeline available in saved sessions.
+      const img = new Image();
+      img.src = marks[i]?.image || frames[i];
+      await img.decode();
+      const thumb = document.createElement("canvas");
+      const ratio = Math.min(1, 400 / Math.max(img.width, img.height));
+      thumb.width = img.width * ratio;
+      thumb.height = img.height * ratio;
+      thumb.getContext("2d").drawImage(img, 0, 0, thumb.width, thumb.height);
+      phase.image = thumb.toDataURL("image/jpeg", 0.72);
+    }
   for (const m of data.moments) {
     const mark = marks[m.frame - 1];
     m.image = mark?.image || frames[m.frame - 1];

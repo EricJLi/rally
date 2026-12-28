@@ -1,3 +1,4 @@
+import SwingReport from "./SwingReport";
 import { shadowResult } from "../lib/shadow-score.mjs";
 import React, { Fragment } from "react";
 function Scorecard({ data, live }) {
@@ -64,6 +65,10 @@ export default function Report({ data, live, replay, open, sessions }) {
   return (
     <section id="report">
       <h2>{data.title}</h2>
+      {data.swing !== undefined && (
+        <SwingReport swing={data.swing} live={live} replay={replay} />
+      )}
+      {data.swing && data.breakdown && <h2>AI coaching</h2>}
       {data.breakdown && <Scorecard data={data} live={live} />}
       <p>{data.summary}</p>
       {priority && (
@@ -104,7 +109,7 @@ export default function Report({ data, live, replay, open, sessions }) {
           </article>
         ))}
       </div>
-      {(!data.breakdown || priority) && (
+      {!data.localOnly && (!data.breakdown || priority) && (
         <>
           <h2>
             {data.moments.length ? "Practice drill" : "Try filming again"}
