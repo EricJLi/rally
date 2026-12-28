@@ -74,6 +74,28 @@ const assert = require("node:assert/strict");
     await desktop.click("#example");
     assert.equal(await desktop.innerText(".scorecard strong"), "65 / 100");
     const p = await context.newPage();
+    // Optional deterministic pose fixture for end-to-end phase and replay tests.
+    if (process.env.SWING_FIXTURE) {
+      await p.route("**/pose/vision_bundle.mjs", (r) =>
+        r.fulfill({
+          contentType: "text/javascript",
+          body: `
+       export const FilesetResolver={forVisionTasks:async()=>({})}
+       export const PoseLandmarker={createFromOptions:async()=>({detect(){
+        const video=document.querySelector("video")
+        const t=video.currentTime/video.duration
+        const h=Math.max(-.25,1.25-4*Math.abs(t-.5))
+        const points=[]
+        const point=(x,y)=>({x,y,visibility:.98})
+        points[12]=point(.5,.45);points[24]=point(.5,.75)
+        points[14]=point(.5+.12*Math.max(0,1-h),.45-.15*h)
+        points[16]=point(.5,.45-.3*h)
+        return {landmarks:[points]}
+       }})}
+      `,
+        }),
+      );
+    }
     await p.setViewportSize({ width: 390, height: 844 });
     await p.goto("https://rally.test/#shadow=phone");
     assert.equal(await p.isChecked("#captureShadow"), true);
@@ -135,12 +157,20 @@ const assert = require("node:assert/strict");
     );
     await p.locator("#start").press("ArrowRight");
     assert.equal(await p.innerText("#from"), "0.01 s");
+    if (process.env.SWING_FIXTURE) await p.getByText("Clear mark").click();
     await p.click("#analyze");
     await p.waitForSelector("#report img");
     assert.equal(requests.at(-1).auth, "Bearer phone");
     assert.equal(requests.at(-1).body.frames.length, 12);
     assert.equal(requests.at(-1).body.focus, "Shadow Training");
-    await p.click(".reviewGrid button");
+    if (process.env.SWING_FIXTURE) {
+      const pose = requests.at(-1).body.pose;
+      assert.ok(pose.names.includes("Maximum reach"));
+      assert.ok(pose.metrics.length >= 2);
+      assert.match(await p.innerText(".motion strong"), /100/);
+      await p.getByRole("button", { name: /Maximum reach/ }).click();
+      await p.getByRole("button", { name: /View in clip/ }).click();
+    } else await p.click(".reviewGrid button");
     assert.ok(await p.locator("video").evaluate((v) => v.currentTime > 0.1));
     await p.uncheck("#shadow");
     await p.selectOption("#focus", "Serve");

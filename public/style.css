@@ -61,3 +61,10 @@ input[type=checkbox]{width:19px;height:19px;margin:0;flex-shrink:0}
 #deleteError{color:#962a1a}
 #deleteError:empty{display:none}
 .reach{margin:12px 0;padding:10px 16px 0;border-radius:12px;background:#e6f5d4}.reach button{margin-right:18px}
+.motion{margin-bottom:28px}
+.phaseViewer{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr);gap:16px}
+.phaseViewer img{max-height:42vh;display:block}
+.phaseViewer button{border-radius:10px;padding:14px;width:100%;margin-bottom:6px;background:white;justify-content:space-between;font-variant-numeric:tabular-nums}
+.phaseViewer button[aria-pressed=true]{background:#cefa89}
+.phaseViewer button:not([aria-pressed]){margin-top:8px;justify-content:center;color:#28561b}
+@media(max-width:650px){.phaseViewer{grid-template-columns:1fr;gap:8px}.phaseViewer img{max-height:32vh}}

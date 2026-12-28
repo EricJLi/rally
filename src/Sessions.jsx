@@ -1,5 +1,7 @@
 import { shadowResult } from "../lib/shadow-score.mjs";
 function scoreLabel(item) {
+  if (item.swing?.score != null)
+    return " · Skeleton " + item.swing.score + "/100";
   if (item.score != null) return " · " + item.score + "/100";
   const partial = shadowResult(item)?.partial;
   return partial == null ? "" : " · Partial " + partial + "/100";
