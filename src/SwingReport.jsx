@@ -57,6 +57,21 @@ export default function SwingReport({ swing, live, replay }) {
               {m.unit} reference
             </small>
           ))}
+          {metrics.some((m) => m.name === "Elbow preparation") && (
+            <p>
+              Elbow preparation measures the angle between the upper arm and
+              torso before acceleration. Rally estimates 75° as a comfortable
+              margin below a right angle. The cue comes from{" "}
+              <a
+                href="https://www.youtube.com/watch?v=k9-vZWgVH-Q&t=313s"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Axelsen’s demonstration at 5:13
+              </a>
+              . Rally chose the threshold. Lifting higher earns no extra points.
+            </p>
+          )}
         </details>
       </article>
       <h2>Swing phases</h2>

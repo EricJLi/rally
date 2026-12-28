@@ -68,4 +68,16 @@ const times = swingTimes(detected, 0, 1);
 assert.equal(times.length, 12);
 assert.ok(times.every((t, i) => t >= 0 && t <= 1 && (!i || t > times[i - 1])));
 assert.ok(detected.phases.every((p) => times.includes(p.time)));
+const prep = (result) =>
+  result.metrics.find((m) => m.name === "Elbow preparation");
+assert.equal(prep(detected).score, 100);
+assert.equal(prep(run(partial)), undefined);
+for (const side of [11, 12]) {
+  const rows = series(side);
+  for (const row of rows.slice(0, 7)) row.points[side + 2].y = 0.57;
+  rows[4].points[side + 2].y = 0.42;
+  const low = run(rows, side === 11 ? "Left" : "Right");
+  assert.ok(prep(low).score < 75);
+  assert.ok(low.score < detected.score);
+}
 console.log("Swing tests passed");
