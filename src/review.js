@@ -120,7 +120,7 @@ export async function analyze(
     if (!swing) throw error;
     data = {
       moments: [],
-      summary: "On-device analysis only. " + error.message,
+      summary: "There was an error with the AI review.",
       localOnly: true,
     };
   }

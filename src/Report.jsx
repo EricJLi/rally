@@ -65,7 +65,11 @@ export default function Report({ data, live, replay, open, sessions }) {
   return (
     <section id="report">
       <h2>{data.title}</h2>
-      <p>{data.summary}</p>
+      <p>
+        {data.localOnly
+          ? "There was an error with the AI review."
+          : data.summary}
+      </p>
       {priority && (
         <article className="priority">
           <small>TRY THIS NEXT · {priority.phase.toUpperCase()}</small>
